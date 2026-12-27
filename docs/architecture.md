@@ -20,14 +20,14 @@ independent campaign **worlds**, each owned by a GM and shared with that GM's pl
 | Layer | Choice | Version | Notes |
 |---|---|---|---|
 | Runtime | Node.js | **26.x** (26.13.0 LTS "Lithium") | Pinned via `engines.node` + `.nvmrc` |
-| Package manager | pnpm | **12.x** (12.16.1) | `packageManager` field |
-| Framework | Next.js | **16.4.4** | App Router, Turbopack |
-| UI library | React | **19.3.0** | |
+| Package manager | pnpm | **12.x** (12.31.0) | `packageManager` field |
+| Framework | Next.js | **16.5.3** | App Router, Turbopack |
+| UI library | React | **19.3.1** | `react-dom` matched |
 | Language | TypeScript | **6.x** (6.0.3) | See note below |
 | Styling | Tailwind CSS | **4.3.x** | |
-| Linting | ESLint | **10.x** (10.14.0) | Lean flat config; see note below |
+| Linting | ESLint | **10.x** (10.17.0) | Lean flat config; see note below |
 | Auth | Better Auth | **v1.x (latest)** | email/password plugin, Prisma adapter |
-| ORM | Prisma | **7.x (latest stable)** | v8 is RC — do not adopt yet |
+| ORM | Prisma | **7.x** (7.10.1) | Better Auth peers cap at `^7` — see note below |
 | Database | PostgreSQL | **Neon** (serverless) | |
 | Markdown | react-markdown (+ remark-GFM) | latest | rendered from DB `body` |
 | Images | Cloudinary | latest SDK | signed/private delivery |
@@ -40,14 +40,18 @@ independent campaign **worlds**, each owned by a GM and shared with that GM's pl
   *release* is 7.0 (the native Go compiler), but it exposes **no stable JS compiler API**, so
   `typescript-eslint` (peer range `typescript >=4.8.4 <6.1.0`) does not support it, and Next.js
   needs an opt-in `useTypeScriptCli` flag — effectively experimental. Do not bump to 7 until
-  `typescript-eslint` supports it.
+  `typescript-eslint` supports it natively. (2026-12-27 update: the newest release is 7.1.2, and
+  typescript-eslint now ships an **experimental** `tsgo` backend via an `@typescript/native`
+  alias — not production-ready; do not use it in this project.)
 - **ESLint:** on **10.x**. We deliberately **dropped `eslint-config-next`** (which dragged in EOL/
   stale plugins: `eslint-plugin-react` is EOL, `jsx-a11y` last shipped Oct 2024, `import` last
   shipped Jun 2025 — all capped at ESLint 9) in favour of a lean flat config: `@eslint/js` +
   `typescript-eslint` + `@next/eslint-plugin-next` + `@eslint-react/eslint-plugin`. Import rules are
   omitted (TypeScript already catches bad imports) and accessibility rules are deferred.
 - **`@types/node`:** bumped to `^26` to match the Node runtime.
-- **Prisma:** v8 is a rewrite and still RC. Pin to the latest stable **7.x**.
+- **Prisma:** v8 is now **stable** (8.0.1) and is a rewrite — but **Better Auth's adapter peer
+  range is `^5 || ^6 || ^7`**, so Prisma 8 breaks peer resolution for this stack. Pin **7.x**
+  (newest is 7.10.1) until Better Auth widens the range; re-check at Phase 3 implementation time.
 
 ## 3. Key decisions
 
@@ -114,6 +118,14 @@ Verified: `pnpm lint` passes and TSX files are linted.
 - **Storage cap:** a per-world `quotaBytes` (default 20 MB of text), enforced on write via
   `sum(octet_length(body))` over the world's articles.
 - **Export:** a GM can download their world's articles as a zip of Markdown files (backup / offline).
+
+### D11 — Admin bootstrap via one-time seed script
+
+The first platform `ADMIN` account is created by a **one-time seed script**
+(`src/scripts/seed-admin.ts`, run manually with `tsx` against `DATABASE_URL`; credentials from
+env vars, forced password change on first login). "First registered user becomes admin" is
+explicitly rejected. Once one admin exists, all further accounts, grants, and promotions flow
+through the platform admin UI.
 
 ## 4. Access-control model
 
@@ -220,7 +232,9 @@ by crawlers. Security is therefore about **what the app serves**.
 - **Auth cannot stop an authorized reader from copying** — a player or a GM can copy text by hand.
   Optional per-account **watermarking** helps attribution, not prevention.
 
-## 9. Open assumptions (confirm before/at implementation)
+## 9. Confirmed v1 scope decisions
+
+> All items below were **confirmed on 2026-12-27** as v1 scope. Deferred features stay deferred.
 
 1. **One GM per world** in v1; co-GMs (and "hide content from other GMs") are deferred.
 2. **NPCs are characters** (`Character.kind = NPC`), not a separate article type; the "NPCs" and

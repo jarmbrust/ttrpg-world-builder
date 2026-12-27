@@ -21,7 +21,7 @@ deployable state. Effort is a rough guide for one experienced developer.
 - [ ] Create a **Neon** project + branch; capture `DATABASE_URL`
 - [ ] Create a **Vercel** project (import repo); configure env vars (see Architecture §7)
 - [ ] Configure custom domain `ttrpgworldbuilder.com`
-- [ ] Add `robots.txt` disallowing AI crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`)
+- [x] Add `robots.txt` disallowing AI crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`)
       on everything except the public landing/directory (see Architecture §8)
 - [ ] **Done:** app deploys on Vercel, database reachable
 
@@ -43,6 +43,8 @@ deployable state. Effort is a rough guide for one experienced developer.
       using `unauthorized()` / `forbidden()`
 - [ ] Login + signup pages (closed beta: admin-approval gate)
 - [ ] Admin onboarding: grant `canCreateWorlds`, create accounts (temp password), first-login change
+- [ ] One-time admin seed script `src/scripts/seed-admin.ts` (manual `tsx` run against
+      `DATABASE_URL`) — creates the first `ADMIN`; see D11 in the Architecture doc
 - [ ] Login rate limiting / brute-force protection
 - [ ] **Done:** users can log in; per-world memberships resolve; unauthorized access blocked
 
@@ -117,6 +119,9 @@ Phase 1 → 2 → 3 → 4 → 5 → 6
   implementation time (it moved fast after the Vercel acquisition).
 - **`unauthorized()` is experimental** (`experimental.authInterrupts`) — fall back to
   `redirect('/login')` / manual 401 if needed.
-- **Do not** adopt Prisma 8 RC or TypeScript 7 until tooling supports them (`typescript-eslint`'s
-  peer range is `typescript <6.1.0`). ESLint 10 is in use via the lean config; if you later want
-  import or accessibility rules, add `eslint-plugin-import-x` or a maintained a11y plugin.
+- **Prisma 8 is stable but blocked for us** — Better Auth's adapter peer range is
+  `^5 || ^6 || ^7`; stay on Prisma **7.x** until Better Auth widens it (re-check at Phase 3).
+  **TypeScript 7 is still blocked** — `typescript-eslint`'s peer range is `typescript <6.1.0`,
+  and its experimental `tsgo` backend is not production-ready. ESLint 10 is in use via the lean
+  config; if you later want import or accessibility rules, add `eslint-plugin-import-x` or a
+  maintained a11y plugin.
