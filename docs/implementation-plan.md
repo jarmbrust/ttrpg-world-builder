@@ -21,15 +21,19 @@ deployable state. Effort is a rough guide for one experienced developer.
 - [ ] Create a **Neon** project + branch; capture `DATABASE_URL`
 - [ ] Create a **Vercel** project (import repo); configure env vars (see Architecture §7)
 - [ ] Configure custom domain `ttrpgworldbuilder.com`
-- [x] Add `robots.txt` disallowing AI crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`)
-      on everything except the public landing/directory (see Architecture §8)
+- [x] Disallow AI crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`) on everything
+      except the public landing/directory (see Architecture §8) — shipped as
+      `src/app/robots.ts` (Next metadata route)
 - [ ] **Done:** app deploys on Vercel, database reachable
 
 ## Phase 2 — Multi-tenant schema + migrations *(≈ 1 day)*
 
-- [ ] Add Prisma 7 (latest stable) + `@prisma/client`
+- [ ] Add Prisma 7 (**not 8** — Better Auth's peer range caps at `^7`; see Architecture §2) +
+      `@prisma/client`
 - [ ] Write schema from [Data Model](data-model.md): `World`, `Membership`, `WorldJoinRequest`,
-      world-scoped `Article`/`Tag`/`Image`/`Character`, unified PC/NPC `Character`
+      world-scoped `Article`/`Tag`/`Image`/`Character`, unified PC/NPC `Character` — domain
+      tables only; `User` + `PlatformRole` and all `User` relations are Phase 3 (see the note
+      at the top of Data Model §1)
 - [ ] Run `prisma migrate dev` against a dev Neon branch
 - [ ] Add a `src/lib/db.ts` singleton client
 - [ ] **Done:** `prisma studio` shows tables; migrations tracked

@@ -35,14 +35,14 @@ independent campaign **worlds**, each owned by a GM and shared with that GM's pl
 
 ### Version notes (important)
 
-- **TypeScript:** **6.x is the correct current version** — 6.0 is the final JS-based release. The
-  scaffolder emits `^5` (stale); we bumped to 6.x and verified a clean `pnpm build`. The newest
-  *release* is 7.0 (the native Go compiler), but it exposes **no stable JS compiler API**, so
-  `typescript-eslint` (peer range `typescript >=4.8.4 <6.1.0`) does not support it, and Next.js
-  needs an opt-in `useTypeScriptCli` flag — effectively experimental. Do not bump to 7 until
-  `typescript-eslint` supports it natively. (2026-12-27 update: the newest release is 7.1.2, and
-  typescript-eslint now ships an **experimental** `tsgo` backend via an `@typescript/native`
-  alias — not production-ready; do not use it in this project.)
+- **TypeScript:** **6.x is the correct current version** — 6.0 is the final JS-based release and
+  the 6.x line contains only 6.0.3, which we pin. The scaffolder emits `^5` (stale); we bumped to
+  6.x and verified a clean `pnpm build`. The 7.x line (native Go compiler; newest release 7.1.2
+  as of 2026-12-27) exposes **no stable JS compiler API**, so `typescript-eslint` (peer range
+  `typescript >=4.8.4 <6.1.0`) does not support it, and Next.js needs an opt-in
+  `useTypeScriptCli` flag — effectively experimental. typescript-eslint now ships an
+  **experimental** `tsgo` backend via an `@typescript/native` alias — not production-ready; do
+  not use it in this project. Do not bump to 7 until `typescript-eslint` supports it natively.
 - **ESLint:** on **10.x**. We deliberately **dropped `eslint-config-next`** (which dragged in EOL/
   stale plugins: `eslint-plugin-react` is EOL, `jsx-a11y` last shipped Oct 2024, `import` last
   shipped Jun 2025 — all capped at ESLint 9) in favour of a lean flat config: `@eslint/js` +
