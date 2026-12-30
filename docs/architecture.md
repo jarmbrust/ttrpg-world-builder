@@ -117,7 +117,8 @@ Verified: `pnpm lint` passes and TSX files are linted.
 - **World cap:** a GM may own ≤ 3 worlds (constant, easy to change).
 - **Storage cap:** a per-world `quotaBytes` (default 20 MB of text), enforced on write via
   `sum(octet_length(body))` over the world's articles.
-- **Export:** a GM can download their world's articles as a zip of Markdown files (backup / offline).
+- **Export:** a GM can download their world's articles as a zip of Markdown files (backup /
+  offline; deferred from v1 — see the Implementation Plan's *Deferred / conditional scope*).
 
 ### D11 — Admin bootstrap via one-time seed script
 
@@ -126,6 +127,24 @@ The first platform `ADMIN` account is created by a **one-time seed script**
 env vars, forced password change on first login). "First registered user becomes admin" is
 explicitly rejected. Once one admin exists, all further accounts, grants, and promotions flow
 through the platform admin UI.
+
+### D12 — Test strategy: Vitest + Playwright, no component tier
+
+**Vitest** for pure logic (the DAL's `authorize()`, the markdown cross-link resolver, slug/quota
+utils) and **Playwright** for E2E happy paths plus the cross-world isolation probe.
+Component-level React Testing Library tests and a separate integration tier are deliberately
+excluded — the E2E suite covers their ground at lower cost. CI runs `pnpm test` (Vitest);
+Playwright runs locally at each phase gate. Details in §10.
+
+### D13 — Accessibility target: WCAG 2.2 AA
+
+Level A is the **construction floor** in Phases 3–6: semantic HTML, labeled forms, keyboard
+operability, visible focus, and text-not-color status. AA items land in-phase where they occur
+(3.3.8 paste/show-password authentication, 2.4.7 focus styling, 2.5.8 target sizes, 2.4.11
+focus-not-obscured). The contrast audit, axe scans, keyboard-only pass, and VoiceOver smoke test
+verify in Phase 9. a11y *lint* rules are deferred **only** because `eslint-plugin-jsx-a11y` is
+peer-capped below ESLint 10 (verified 2026-12-30); re-check at the start of Phase 3 and Phase 9 —
+install immediately when a compatible release or maintained ESLint-10 alternative exists.
 
 ## 4. Access-control model
 
@@ -185,7 +204,8 @@ All content is world-scoped by slug: `ttrpgworldbuilder.com/w/[worldSlug]/…`.
 - `/w/[slug]/<world|locations|factions|pantheon|history|house-rules|recaps|characters|maps>` —
   section indexes.
 - `/w/[slug]/characters/[id]` — a character (PC editable by its owner; NPCs GM-managed).
-- `/w/[slug]/admin` — GM dashboard (content, reveal, members, requests, export).
+- `/w/[slug]/admin` — GM dashboard (content, reveal, members, requests; export deferred — see
+  the Implementation Plan's *Deferred / conditional scope*).
 - `/admin` — platform admin (GMs, worlds, quotas).
 
 ## 6. Next.js 16 conventions (do not write stale patterns)
@@ -209,6 +229,7 @@ All content is world-scoped by slug: `ttrpgworldbuilder.com/w/[worldSlug]/…`.
 | `BETTER_AUTH_URL` | Canonical app URL (`https://ttrpgworldbuilder.com`) |
 | `AUTH_TRUST_HOST` | `true` on Vercel |
 | `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | Cloudinary credentials |
+| `SENTRY_DSN` | Sentry error tracking (added in Phase 3) |
 | `NEXT_PUBLIC_APP_URL` | Public base URL (for links/meta) |
 
 ## 8. Content security (bots & scrapers)
@@ -243,3 +264,21 @@ by crawlers. Security is therefore about **what the app serves**.
 4. **Static image map** first; clickable pins later.
 5. **No email service** initially; joins are in-app requests, accounts are admin/GM-created.
 6. **Display name:** docs use "TTRPG World Builder" (from the `ttrpg-world-builder` slug).
+
+## 10. Testing & quality gates
+
+Per D12: **Vitest** for unit tests, **Playwright** for E2E; both devDependencies, pinned at
+install time (Phase 3 and Phase 6 respectively).
+
+- **Unit (Vitest, Phases 3–4):** the DAL's `authorize()` — written alongside it in Phase 3, with
+  anon/player/GM/readOnly/platform-admin × read/write edge cases — and the markdown cross-link
+  resolver (Phase 4). `pnpm test` runs Vitest; CI runs it on every push and PR.
+- **E2E (Playwright, Phase 6):** boots `next dev` via Playwright's `webServer` config against a
+  Neon **dev-branch** `DATABASE_URL` (never the production branch). The suite covers the six
+  happy paths (login, world create, author, reveal, player read, join request/approve) plus the
+  **cross-world isolation probe**: two worlds with different members; assert each member sees
+  only their own world's content, and no player ever sees GM-tier content from either world.
+- **A11y verification (Phase 9, per D13):** `@axe-core/playwright` scans on main routes, a full
+  keyboard-only pass, a VoiceOver smoke test, and the theme contrast audit.
+- **Deliberately excluded / deferred (D12):** component-level tests, a separate integration tier,
+  CI-hosted Playwright, and the a11y lint plugin (peer-capped below ESLint 10 — see D13).

@@ -16,6 +16,6 @@ Execute only the Phase $1 checklist — adjacent phases are out of scope. Instal
 dependencies exactly as the version notes in architecture.md §2 require
 (Prisma 7, not 8; TypeScript 6, not 7).
 
-Done means: every checklist item complete, `pnpm lint && pnpm build` pass, the
+Done means: every checklist item complete, `pnpm lint && pnpm build && pnpm test` pass, the
 build-status checkboxes in docs/README.md updated, and a report of what you did,
 any deviations, and any surprises.

@@ -23,5 +23,5 @@ and (optionally) maintain their own characters. Lore lives in Postgres, never in
 - [ ] Phase 5 — player-facing world site
 - [ ] Phase 6 — directory + request-access + GM dashboard
 - [ ] Phase 7 — images (Cloudinary)
-- [ ] Phase 8 — quotas + platform admin + export
-- [ ] Phase 9 — polish + security hardening
+- [ ] Phase 8 — quotas + platform admin
+- [ ] Phase 9 — polish, a11y verification + security hardening

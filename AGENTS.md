@@ -19,6 +19,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   change a pin without asking.
 - **Multi-tenant invariant:** every query is scoped by `worldId` through the DAL
   (architecture.md §4). Prisma is server-only and never imported from client components.
-- **Done means:** the phase checklist is complete, `pnpm lint && pnpm build` pass, and the
-  build-status checkboxes in `docs/README.md` are updated.
+- **Accessibility:** WCAG 2.2 AA is the target (architecture.md D13). Never signal status by
+  color alone; label every form; keep everything keyboard-operable with visible focus.
+- **Done means:** the phase checklist is complete, `pnpm lint && pnpm build && pnpm test` pass,
+  and the build-status checkboxes in `docs/README.md` are updated.
 - **Propose, don't decide.** If the docs don't cover it, ask.
