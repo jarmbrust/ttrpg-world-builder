@@ -37,6 +37,7 @@ pnpm lint     # ESLint 10 (lean flat config)
 pnpm build    # production build + type-check
 ```
 
+
 ## Stack
 
 Node.js 26 · Next.js 16 (App Router, Turbopack) · React 19 · TypeScript 6 · Tailwind CSS 4 ·
